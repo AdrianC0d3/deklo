@@ -8,6 +8,26 @@ struct TablaRESICO: Codable, Equatable {
         let hasta: Decimal
         /// Tasa que se aplica a TODO el ingreso del mes (no es progresiva).
         let tasa: Decimal
+
+        init(hasta: Decimal, tasa: Decimal) {
+            self.hasta = hasta
+            self.tasa = tasa
+        }
+
+        /// JSONDecoder lee los números como Double (0.011 → 0.01100000000000000002),
+        /// así que se redondean al leerlos.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            hasta = Tramo.redondear(try c.decode(Decimal.self, forKey: .hasta), decimales: 2)
+            tasa = Tramo.redondear(try c.decode(Decimal.self, forKey: .tasa), decimales: 4)
+        }
+
+        private static func redondear(_ valor: Decimal, decimales: Int) -> Decimal {
+            var entrada = valor
+            var salida = Decimal()
+            NSDecimalRound(&salida, &entrada, decimales, .plain)
+            return salida
+        }
     }
 
     let anio: Int
