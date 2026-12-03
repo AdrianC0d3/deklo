@@ -1,0 +1,27 @@
+{
+  "_comentario": "Tablas de ISR RESICO para personas fisicas. Actualizar cada enero. Fuente 2026: cotizadorhipotecario.mx/referencia/tabla-isr-resico. Fuente 2027: elcontribuyente.mx (decreto DOF 13-nov-2026). Revisar con contador antes de publicar.",
+  "anios": [
+    {
+      "anio": 2026,
+      "topeAnual": 3500000,
+      "tramosMensuales": [
+        { "hasta": 25000, "tasa": 0.0100 },
+        { "hasta": 50000, "tasa": 0.0110 },
+        { "hasta": 83333.33, "tasa": 0.0150 },
+        { "hasta": 208333.33, "tasa": 0.0200 },
+        { "hasta": 291666.67, "tasa": 0.0250 }
+      ]
+    },
+    {
+      "anio": 2027,
+      "topeAnual": 5000000,
+      "tramosMensuales": [
+        { "hasta": 25000, "tasa": 0.0100 },
+        { "hasta": 50000, "tasa": 0.0110 },
+        { "hasta": 83333.33, "tasa": 0.0150 },
+        { "hasta": 208333.33, "tasa": 0.0200 },
+        { "hasta": 416666.67, "tasa": 0.0250 }
+      ]
+    }
+  ]
+}
