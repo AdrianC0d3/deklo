@@ -36,4 +36,4 @@ App para iPhone que ayuda a personas físicas en **RESICO** (México) a registra
 
 ## Estado
 
-Versión 0.1: registro de cobros, cálculo del mes, historial y avance contra el tope. Faltan recordatorios, exportar PDF/CSV, suscripción y la versión de Mac.
+Versión 0.1: registro de cobros, cálculo del mes, historial y avance contra el tope. Incluye recordatorio 3 días antes del 17. Faltan exportar PDF/CSV, suscripción y la versión de Mac.

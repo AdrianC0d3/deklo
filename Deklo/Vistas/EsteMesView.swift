@@ -6,6 +6,12 @@ struct EsteMesView: View {
     @Query(sort: \Cobro.fecha, order: .reverse) private var cobros: [Cobro]
     @Environment(\.modelContext) private var contexto
     @State private var mostrandoAgregar = false
+    @AppStorage("recordatoriosActivos") private var recordatoriosActivos = false
+
+    /// Cambia cuando se agrega, borra o edita un cobro, para reprogramar los avisos.
+    private var huellaCobros: [String] {
+        cobros.map { "\($0.fecha.timeIntervalSince1970)-\($0.monto)-\($0.isrRetenido)" }
+    }
 
     private let hoy = Date.now
     private var tabla: TablaRESICO? {
@@ -48,6 +54,12 @@ struct EsteMesView: View {
                 }
 
                 Section {
+                    Toggle("Recordarme \(Recordatorios.diasDeAnticipacion) días antes del 17", isOn: $recordatoriosActivos)
+                } footer: {
+                    Text("Recibirás una notificación con la cantidad a pagar.")
+                }
+
+                Section {
                     Text("Deklo da una estimación. No sustituye la asesoría de un contador.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -63,6 +75,21 @@ struct EsteMesView: View {
             }
             .sheet(isPresented: $mostrandoAgregar) {
                 AgregarCobroView()
+            }
+            .onChange(of: recordatoriosActivos) { _, activos in
+                Task {
+                    if activos {
+                        let permitido = await Recordatorios.pedirPermiso()
+                        if !permitido { recordatoriosActivos = false }
+                    }
+                    Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos)
+                }
+            }
+            .onChange(of: huellaCobros) {
+                Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos)
+            }
+            .onAppear {
+                Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos)
             }
         }
     }
