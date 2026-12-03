@@ -10,7 +10,9 @@ enum Formato {
     }
 
     static func mes(_ fecha: Date) -> String {
-        fecha.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "es_MX"))).capitalized
+        // "diciembre de 2026" -> "Diciembre de 2026" (solo la primera letra en mayúscula)
+        let texto = fecha.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "es_MX")))
+        return texto.prefix(1).uppercased() + texto.dropFirst()
     }
 
     static func dia(_ fecha: Date) -> String {
