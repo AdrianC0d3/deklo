@@ -5,6 +5,7 @@ import Charts
 /// Avance contra el tope anual, cobros por mes y exportación para el contador.
 struct AnioView: View {
     @Query private var cobros: [Cobro]
+    @Environment(Tienda.self) private var tienda
     private let anio = Calendar.current.component(.year, from: .now)
 
     @State private var archivoPDF: URL?
@@ -27,7 +28,11 @@ struct AnioView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let tabla = CatalogoTablas.tabla(paraAnio: anio) {
+                if !tienda.esPro {
+                    Section("Tope anual de RESICO") {
+                        BloqueoPro(texto: "Ver cuánto te falta para el tope anual")
+                    }
+                } else if let tabla = CatalogoTablas.tabla(paraAnio: anio) {
                     let avance = CalculadoraRESICO.avanceTope(ingresosDelAnio: ingresosDelAnio, tabla: tabla)
                     Section("Tope anual de RESICO") {
                         ProgressView(value: min(avance, 1))
@@ -53,7 +58,9 @@ struct AnioView: View {
                 }
 
                 Section {
-                    if let archivoPDF {
+                    if !tienda.esPro {
+                        BloqueoPro(texto: "Reportes en PDF y CSV para tu contador")
+                    } else if let archivoPDF {
                         ShareLink(item: archivoPDF) {
                             Label("Resumen del año (PDF)", systemImage: "doc.richtext")
                         }

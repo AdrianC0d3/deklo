@@ -11,6 +11,16 @@ App para iPhone que ayuda a personas físicas en **RESICO** (México) a registra
 3. Conecta tu iPhone, elígelo arriba como destino y presiona ▶︎ (Cmd+R).
 4. Para correr las pruebas de cálculo: Cmd+U.
 
+## Probar la suscripción Deklo Pro en Xcode
+
+El archivo `DekloPro.storekit` simula las suscripciones (mensual MXN 49, anual MXN 349, 7 días gratis) sin cobrar nada.
+
+1. En Xcode: **Product → Scheme → Edit Scheme…** → **Run** → pestaña **Options**.
+2. En **StoreKit Configuration** elige `DekloPro.storekit`. Si no aparece, primero arrástralo al navegador de archivos de Xcode (sin marcar ningún target).
+3. Corre la app. Las compras de prueba se ven y se borran en **Debug → StoreKit → Manage Transactions…**
+
+Gratis: registrar cobros, historial y gráfica. Pro: ISR del mes, recordatorio, tope anual y exportar.
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -18,6 +28,7 @@ App para iPhone que ayuda a personas físicas en **RESICO** (México) a registra
 | `Deklo/Modelos` | `Cobro` (SwiftData) y datos de ejemplo para las vistas previas |
 | `Deklo/Fiscal` | Tablas RESICO y calculadora de ISR |
 | `Deklo/Recursos/TablasRESICO.json` | Tasas y topes por año; se actualiza cada enero |
+| `Deklo/Tienda` | Suscripción Deklo Pro (StoreKit 2) y pantalla de compra |
 | `Deklo/Vistas` | Pantallas: Este mes, Agregar cobro, Historial, Año |
 | `DekloTests` | Pruebas de los cálculos (Swift Testing) |
 
@@ -36,4 +47,4 @@ App para iPhone que ayuda a personas físicas en **RESICO** (México) a registra
 
 ## Estado
 
-Versión 0.1: registro de cobros, cálculo del mes, historial y avance contra el tope. Incluye recordatorio 3 días antes del 17. Incluye gráfica mensual y exportar PDF/CSV. Faltan suscripción y la versión de Mac.
+Versión 0.1: registro de cobros, cálculo del mes, historial y avance contra el tope. Incluye recordatorio 3 días antes del 17. Incluye gráfica mensual y exportar PDF/CSV. Incluye suscripción Deklo Pro (pendiente: URL real de política de privacidad en `Tienda.urlPrivacidad`). Falta la versión de Mac.

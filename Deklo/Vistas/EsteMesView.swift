@@ -5,6 +5,7 @@ import SwiftData
 struct EsteMesView: View {
     @Query(sort: \Cobro.fecha, order: .reverse) private var cobros: [Cobro]
     @Environment(\.modelContext) private var contexto
+    @Environment(Tienda.self) private var tienda
     @State private var mostrandoAgregar = false
     @AppStorage("recordatoriosActivos") private var recordatoriosActivos = false
 
@@ -26,14 +27,21 @@ struct EsteMesView: View {
             List {
                 if let tabla {
                     let resumen = CalculadoraRESICO.resumenMensual(de: cobros, mes: hoy, tabla: tabla)
-                    Section {
-                        TarjetaISR(resumen: resumen, fechaLimite: CalculadoraRESICO.fechaLimite(paraMes: hoy))
-                    }
-                    Section("Detalle") {
-                        LabeledContent("Cobrado este mes", value: Formato.pesos(resumen.ingresos))
-                        LabeledContent("Tasa RESICO", value: Formato.porcentaje(resumen.tasa))
-                        LabeledContent("ISR del mes", value: Formato.pesos(resumen.isrCausado))
-                        LabeledContent("Te retuvieron", value: "− " + Formato.pesos(resumen.isrRetenido))
+                    if tienda.esPro {
+                        Section {
+                            TarjetaISR(resumen: resumen, fechaLimite: CalculadoraRESICO.fechaLimite(paraMes: hoy))
+                        }
+                        Section("Detalle") {
+                            LabeledContent("Cobrado este mes", value: Formato.pesos(resumen.ingresos))
+                            LabeledContent("Tasa RESICO", value: Formato.porcentaje(resumen.tasa))
+                            LabeledContent("ISR del mes", value: Formato.pesos(resumen.isrCausado))
+                            LabeledContent("Te retuvieron", value: "− " + Formato.pesos(resumen.isrRetenido))
+                        }
+                    } else {
+                        Section {
+                            LabeledContent("Cobrado este mes", value: Formato.pesos(resumen.ingresos))
+                            BloqueoPro(texto: "Ver cuánto ISR pagas este mes")
+                        }
                     }
                 } else {
                     Text("No se encontraron las tablas de ISR.")
@@ -54,7 +62,11 @@ struct EsteMesView: View {
                 }
 
                 Section {
-                    Toggle("Recordarme \(Recordatorios.diasDeAnticipacion) días antes del 17", isOn: $recordatoriosActivos)
+                    if tienda.esPro {
+                        Toggle("Recordarme \(Recordatorios.diasDeAnticipacion) días antes del 17", isOn: $recordatoriosActivos)
+                    } else {
+                        BloqueoPro(texto: "Aviso antes del día 17")
+                    }
                 } footer: {
                     Text("Recibirás una notificación con la cantidad a pagar.")
                 }
@@ -82,14 +94,17 @@ struct EsteMesView: View {
                         let permitido = await Recordatorios.pedirPermiso()
                         if !permitido { recordatoriosActivos = false }
                     }
-                    Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos)
+                    Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos && tienda.esPro)
                 }
             }
             .onChange(of: huellaCobros) {
-                Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos)
+                Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos && tienda.esPro)
+            }
+            .onChange(of: tienda.esPro) {
+                Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos && tienda.esPro)
             }
             .onAppear {
-                Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos)
+                Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos && tienda.esPro)
             }
         }
     }
@@ -152,4 +167,5 @@ struct FilaCobro: View {
 #Preview {
     EsteMesView()
         .modelContainer(DatosDePrueba.contenedor)
+        .environment(Tienda())
 }
