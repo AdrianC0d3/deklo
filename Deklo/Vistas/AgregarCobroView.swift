@@ -6,27 +6,27 @@ struct AgregarCobroView: View {
     @Environment(\.modelContext) private var contexto
     @Environment(\.dismiss) private var cerrar
 
-    @State private var monto: Decimal?
+    @State private var montoTexto = ""
     @State private var cliente = ""
     @State private var fecha = Date.now
     @State private var huboRetencion = false
-    @State private var retenido: Decimal?
+    @State private var retenidoTexto = ""
     @FocusState private var montoEnfocado: Bool
 
     /// Tasa sugerida de retención cuando cobras a una empresa.
     /// PENDIENTE: confirmar con el SAT / contador antes de publicar.
     static let tasaRetencionSugerida: Decimal = 0.0125
 
+    private var monto: Decimal? { Formato.leerPesos(montoTexto) }
+    private var retenido: Decimal? { Formato.leerPesos(retenidoTexto) }
     private var puedeGuardar: Bool { (monto ?? 0) > 0 }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Monto sin IVA", value: $monto, format: .currency(code: "MXN"))
-                        .keyboardType(.decimalPad)
+                    CampoPesos(titulo: "Monto sin IVA", texto: $montoTexto, enfocado: $montoEnfocado)
                         .font(.title2)
-                        .focused($montoEnfocado)
                     TextField("Cliente (opcional)", text: $cliente)
                     DatePicker("Fecha", selection: $fecha, displayedComponents: .date)
                 }
@@ -34,13 +34,12 @@ struct AgregarCobroView: View {
                 Section {
                     Toggle("Me retuvieron ISR", isOn: $huboRetencion)
                         .onChange(of: huboRetencion) { _, activo in
-                            if activo, retenido == nil, let monto {
-                                retenido = CalculadoraRESICO.redondear(monto * Self.tasaRetencionSugerida)
+                            if activo, retenidoTexto.isEmpty, let monto {
+                                retenidoTexto = Exportador.numero(CalculadoraRESICO.redondear(monto * Self.tasaRetencionSugerida))
                             }
                         }
                     if huboRetencion {
-                        TextField("ISR retenido", value: $retenido, format: .currency(code: "MXN"))
-                            .keyboardType(.decimalPad)
+                        CampoPesos(titulo: "ISR retenido", texto: $retenidoTexto)
                     }
                 } footer: {
                     if huboRetencion {
@@ -80,4 +79,32 @@ struct AgregarCobroView: View {
 #Preview {
     AgregarCobroView()
         .modelContainer(DatosDePrueba.contenedor)
+}
+
+/// Campo para escribir pesos: muestra "$" fijo y deja el texto libre mientras escribes,
+/// sin reformatear ni mover el cursor.
+struct CampoPesos: View {
+    let titulo: String
+    @Binding var texto: String
+    var enfocado: FocusState<Bool>.Binding? = nil
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("$").foregroundStyle(texto.isEmpty ? .tertiary : .primary)
+            campo
+                .keyboardType(.decimalPad)
+                .onChange(of: texto) { _, nuevo in
+                    let limpio = Formato.limpiarPesos(nuevo)
+                    if limpio != nuevo { texto = limpio }
+                }
+        }
+    }
+
+    @ViewBuilder private var campo: some View {
+        if let enfocado {
+            TextField(titulo, text: $texto).focused(enfocado)
+        } else {
+            TextField(titulo, text: $texto)
+        }
+    }
 }

@@ -57,3 +57,25 @@ struct ExportadorTests {
         #expect(Exportador.campo("Dijo \"sí\"") == "\"Dijo \"\"sí\"\"\"")
     }
 }
+
+struct CampoPesosTests {
+    @Test("Limpia lo escrito sin mover nada de lugar", arguments: [
+        ("1000", "1000"),
+        ("1000.5", "1000.5"),
+        ("1000.555", "1000.55"),
+        ("1,5", "1.5"),
+        ("1.2.3", "1.23"),
+        ("$ 1 000", "1000"),
+        ("", ""),
+    ])
+    func limpiar(entrada: String, esperado: String) {
+        #expect(Formato.limpiarPesos(entrada) == esperado)
+    }
+
+    @Test func leer() {
+        #expect(Formato.leerPesos("1000") == 1000)
+        #expect(Formato.leerPesos("156.25") == Decimal(string: "156.25"))
+        #expect(Formato.leerPesos("") == nil)
+        #expect(Formato.leerPesos(".") == nil)
+    }
+}

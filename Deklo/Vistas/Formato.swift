@@ -15,6 +15,34 @@ enum Formato {
         }
     }
 
+    /// Deja solo dígitos y un punto decimal con máximo 2 decimales ("1000.555" → "1000.55").
+    /// La coma cuenta como punto, porque el teclado numérico la usa en algunos países.
+    static func limpiarPesos(_ texto: String) -> String {
+        var resultado = ""
+        var vioPunto = false
+        var decimales = 0
+        for caracter in texto {
+            if caracter.isASCII, caracter.isNumber {
+                if vioPunto {
+                    guard decimales < 2 else { continue }
+                    decimales += 1
+                }
+                resultado.append(caracter)
+            } else if (caracter == "." || caracter == ","), !vioPunto {
+                vioPunto = true
+                resultado.append(".")
+            }
+        }
+        return resultado
+    }
+
+    /// Convierte lo escrito en un monto. Devuelve nil si está vacío o no es un número.
+    static func leerPesos(_ texto: String) -> Decimal? {
+        let limpio = limpiarPesos(texto)
+        guard !limpio.isEmpty, limpio != "." else { return nil }
+        return Decimal(string: limpio, locale: Locale(identifier: "en_US_POSIX"))
+    }
+
     static func porcentaje(_ tasa: Decimal) -> String {
         tasa.formatted(.percent.precision(.fractionLength(2)).locale(Locale(identifier: "es_MX")))
     }
