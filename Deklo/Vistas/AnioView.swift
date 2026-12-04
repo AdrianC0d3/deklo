@@ -60,19 +60,21 @@ struct AnioView: View {
                 Section {
                     if !tienda.esPro {
                         BloqueoPro(texto: "Reportes en PDF y CSV para tu contador")
-                    } else if let archivoPDF {
-                        ShareLink(item: archivoPDF) {
-                            Label("Resumen del año (PDF)", systemImage: "doc.richtext")
+                    } else {
+                        if let archivoPDF {
+                            ShareLink(item: archivoPDF) {
+                                Label("Resumen del año (PDF)", systemImage: "doc.richtext")
+                            }
                         }
-                    }
-                    if let archivoCSVMensual {
-                        ShareLink(item: archivoCSVMensual) {
-                            Label("ISR por mes (CSV)", systemImage: "tablecells")
+                        if let archivoCSVMensual {
+                            ShareLink(item: archivoCSVMensual) {
+                                Label("ISR por mes (CSV)", systemImage: "tablecells")
+                            }
                         }
-                    }
-                    if let archivoCSV {
-                        ShareLink(item: archivoCSV) {
-                            Label("Todos los cobros (CSV)", systemImage: "list.bullet.rectangle")
+                        if let archivoCSV {
+                            ShareLink(item: archivoCSV) {
+                                Label("Todos los cobros (CSV)", systemImage: "list.bullet.rectangle")
+                            }
                         }
                     }
                 } header: {

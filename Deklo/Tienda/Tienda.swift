@@ -31,7 +31,25 @@ final class Tienda {
                 await self?.actualizar()
             }
         }
-        Task { await actualizar() }
+        Task {
+            // Cierra compras que quedaron pendientes (por ejemplo, si la app se cerró a medio proceso).
+            for await resultado in Transaction.unfinished {
+                if case .verified(let transaccion) = resultado {
+                    await transaccion.finish()
+                }
+            }
+            await actualizar()
+        }
+    }
+
+    /// Se llama al terminar una compra desde la pantalla de suscripción:
+    /// le confirma a Apple que la compra se entregó y actualiza el estado.
+    func procesar(_ resultado: Result<Product.PurchaseResult, Error>) async {
+        if case .success(.success(let verificacion)) = resultado,
+           case .verified(let transaccion) = verificacion {
+            await transaccion.finish()
+        }
+        await actualizar()
     }
 
     /// Revisa las suscripciones vigentes del usuario.

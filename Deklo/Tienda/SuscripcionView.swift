@@ -30,8 +30,8 @@ struct SuscripcionView: View {
         .storeButton(.visible, for: .restorePurchases)
         .subscriptionStorePolicyDestination(url: Tienda.urlPrivacidad, for: .privacyPolicy)
         .subscriptionStorePolicyDestination(url: Tienda.urlTerminos, for: .termsOfService)
-        .onInAppPurchaseCompletion { _, _ in
-            await tienda.actualizar()
+        .onInAppPurchaseCompletion { _, resultado in
+            await tienda.procesar(resultado)
             if tienda.esPro { cerrar() }
         }
     }
