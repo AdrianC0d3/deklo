@@ -45,24 +45,55 @@ final class Tienda {
     /// Se llama al terminar una compra desde la pantalla de suscripción:
     /// le confirma a Apple que la compra se entregó y actualiza el estado.
     func procesar(_ resultado: Result<Product.PurchaseResult, Error>) async {
-        if case .success(.success(let verificacion)) = resultado,
-           case .verified(let transaccion) = verificacion {
-            await transaccion.finish()
+        switch resultado {
+        case .success(.success(let verificacion)):
+            switch verificacion {
+            case .verified(let transaccion):
+                // La compra recién hecha ya da derecho a Pro, sin esperar a que
+                // StoreKit la refleje en currentEntitlements (a veces tarda).
+                if Self.daDerecho(transaccion) { esPro = true }
+                await transaccion.finish()
+                print("[Tienda] Compra verificada: \(transaccion.productID)")
+            case .unverified(_, let error):
+                print("[Tienda] Compra NO verificada: \(error)")
+            }
+        case .success(let otro):
+            print("[Tienda] Compra sin completar: \(otro)")
+        case .failure(let error):
+            print("[Tienda] Error en la compra: \(error)")
         }
         await actualizar()
     }
 
     /// Revisa las suscripciones vigentes del usuario.
+    /// Usa currentEntitlements y, como respaldo, la última transacción de cada producto.
     func actualizar() async {
         var activo = false
         for await resultado in Transaction.currentEntitlements {
-            guard case .verified(let transaccion) = resultado,
-                  Self.idsProductos.contains(transaccion.productID),
-                  transaccion.revocationDate == nil
-            else { continue }
-            if let vence = transaccion.expirationDate, vence < .now { continue }
-            activo = true
+            if case .verified(let transaccion) = resultado, Self.daDerecho(transaccion) {
+                activo = true
+            }
         }
+        if !activo {
+            for id in Self.idsProductos {
+                if case .verified(let transaccion)? = await Transaction.latest(for: id),
+                   Self.daDerecho(transaccion) {
+                    activo = true
+                    break
+                }
+            }
+        }
+        print("[Tienda] esPro = \(activo)")
         esPro = activo
+    }
+
+    /// Una transacción da derecho a Pro si es de nuestros productos, no fue
+    /// reembolsada y no ha vencido.
+    private static func daDerecho(_ transaccion: Transaction) -> Bool {
+        guard idsProductos.contains(transaccion.productID),
+              transaccion.revocationDate == nil
+        else { return false }
+        if let vence = transaccion.expirationDate, vence < .now { return false }
+        return true
     }
 }
