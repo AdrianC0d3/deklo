@@ -1,9 +1,11 @@
 import SwiftUI
 import SwiftData
 
-/// Todos los cobros, agrupados por mes. (Versión inicial; falta marcar meses pagados.)
+/// Todos los cobros, agrupados por mes. Toca un cobro para editarlo; desliza para borrarlo.
 struct HistorialView: View {
     @Query(sort: \Cobro.fecha, order: .reverse) private var cobros: [Cobro]
+    @Environment(\.modelContext) private var contexto
+    @State private var editando: Cobro?
 
     private var meses: [(inicio: Date, cobros: [Cobro])] {
         let calendario = Calendar.current
@@ -22,11 +24,20 @@ struct HistorialView: View {
                 }
                 ForEach(meses, id: \.inicio) { mes in
                     Section(Formato.mes(mes.inicio)) {
-                        ForEach(mes.cobros) { FilaCobro(cobro: $0) }
+                        ForEach(mes.cobros) { cobro in
+                            Button { editando = cobro } label: { FilaCobro(cobro: cobro) }
+                                .tint(.primary)
+                        }
+                        .onDelete { indices in
+                            for indice in indices { contexto.delete(mes.cobros[indice]) }
+                        }
                     }
                 }
             }
             .navigationTitle("Historial")
+            .sheet(item: $editando) { cobro in
+                AgregarCobroView(editando: cobro)
+            }
         }
     }
 }

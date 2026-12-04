@@ -7,6 +7,7 @@ struct EsteMesView: View {
     @Environment(\.modelContext) private var contexto
     @Environment(Tienda.self) private var tienda
     @State private var mostrandoAgregar = false
+    @State private var editando: Cobro?
     @AppStorage("recordatoriosActivos") private var recordatoriosActivos = false
 
     /// Cambia cuando se agrega, borra o edita un cobro, para reprogramar los avisos.
@@ -33,7 +34,7 @@ struct EsteMesView: View {
                         }
                         Section("Detalle") {
                             LabeledContent("Cobrado este mes", value: Formato.pesos(resumen.ingresos))
-                            LabeledContent("Tasa RESICO", value: Formato.porcentaje(resumen.tasa))
+                            LabeledContent("Tasa RESICO", value: Formato.tasa(resumen))
                             LabeledContent("ISR del mes", value: Formato.pesos(resumen.isrCausado))
                             LabeledContent("Te retuvieron", value: "− " + Formato.pesos(resumen.isrRetenido))
                         }
@@ -54,7 +55,8 @@ struct EsteMesView: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(cobrosDelMes) { cobro in
-                        FilaCobro(cobro: cobro)
+                        Button { editando = cobro } label: { FilaCobro(cobro: cobro) }
+                            .tint(.primary)
                     }
                     .onDelete { indices in
                         for indice in indices { contexto.delete(cobrosDelMes[indice]) }
@@ -87,6 +89,9 @@ struct EsteMesView: View {
             }
             .sheet(isPresented: $mostrandoAgregar) {
                 AgregarCobroView()
+            }
+            .sheet(item: $editando) { cobro in
+                AgregarCobroView(editando: cobro)
             }
             .onChange(of: recordatoriosActivos) { _, activos in
                 Task {

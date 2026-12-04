@@ -47,4 +47,4 @@ Gratis: registrar cobros, historial y gráfica. Pro: ISR del mes, recordatorio, 
 
 ## Estado
 
-Versión 0.1: registro de cobros, cálculo del mes, historial y avance contra el tope. Incluye recordatorio 3 días antes del 17. Incluye gráfica mensual y exportar PDF/CSV. Incluye suscripción Deklo Pro (pendiente: URL real de política de privacidad en `Tienda.urlPrivacidad`). Falta la versión de Mac.
+Versión 0.1: registro de cobros, cálculo del mes, historial y avance contra el tope. Incluye recordatorio 3 días antes del 17. Incluye gráfica mensual y exportar PDF/CSV. Incluye suscripción Deklo Pro (pendiente: URL real de política de privacidad en `Tienda.urlPrivacidad`). Se pueden editar cobros (toca uno en Este mes o Historial). Falta la versión de Mac.

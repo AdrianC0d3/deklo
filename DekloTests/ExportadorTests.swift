@@ -79,3 +79,13 @@ struct CampoPesosTests {
         #expect(Formato.leerPesos(".") == nil)
     }
 }
+
+struct FormatoTests {
+    @Test func guionEnMesSinCobros() {
+        let tabla = CatalogoTablas.tabla(paraAnio: 2026)!
+        let vacio = CalculadoraRESICO.resumenMensual(ingresos: 0, isrRetenido: 0, tabla: tabla)
+        #expect(Formato.tasa(vacio) == "—")
+        let conCobros = CalculadoraRESICO.resumenMensual(ingresos: 57_000, isrRetenido: 0, tabla: tabla)
+        #expect(Formato.tasa(conCobros) != "—")
+    }
+}

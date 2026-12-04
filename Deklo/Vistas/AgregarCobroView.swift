@@ -1,10 +1,13 @@
 import SwiftUI
 import SwiftData
 
-/// Hoja para registrar un cobro en pocos segundos.
+/// Hoja para registrar un cobro en pocos segundos, o para editar uno existente.
 struct AgregarCobroView: View {
     @Environment(\.modelContext) private var contexto
     @Environment(\.dismiss) private var cerrar
+
+    /// Si trae un cobro, la hoja lo edita en lugar de crear uno nuevo.
+    private let editando: Cobro?
 
     @State private var montoTexto = ""
     @State private var cliente = ""
@@ -12,6 +15,17 @@ struct AgregarCobroView: View {
     @State private var huboRetencion = false
     @State private var retenidoTexto = ""
     @FocusState private var montoEnfocado: Bool
+
+    init(editando: Cobro? = nil) {
+        self.editando = editando
+        if let cobro = editando {
+            _montoTexto = State(initialValue: Exportador.numero(cobro.monto))
+            _cliente = State(initialValue: cobro.cliente)
+            _fecha = State(initialValue: cobro.fecha)
+            _huboRetencion = State(initialValue: cobro.isrRetenido > 0)
+            _retenidoTexto = State(initialValue: cobro.isrRetenido > 0 ? Exportador.numero(cobro.isrRetenido) : "")
+        }
+    }
 
     /// Tasa sugerida de retención cuando cobras a una empresa.
     /// PENDIENTE: confirmar con el SAT / contador antes de publicar.
@@ -47,7 +61,7 @@ struct AgregarCobroView: View {
                     }
                 }
             }
-            .navigationTitle("Nuevo cobro")
+            .navigationTitle(editando == nil ? "Nuevo cobro" : "Editar cobro")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -58,20 +72,23 @@ struct AgregarCobroView: View {
                         .disabled(!puedeGuardar)
                 }
             }
-            .onAppear { montoEnfocado = true }
+            .onAppear { if editando == nil { montoEnfocado = true } }
         }
         .presentationDetents([.medium, .large])
     }
 
     private func guardar() {
         guard let monto, monto > 0 else { return }
-        let cobro = Cobro(
-            monto: monto,
-            cliente: cliente.trimmingCharacters(in: .whitespaces),
-            fecha: fecha,
-            isrRetenido: huboRetencion ? (retenido ?? 0) : 0
-        )
-        contexto.insert(cobro)
+        let nombre = cliente.trimmingCharacters(in: .whitespaces)
+        let isr = huboRetencion ? (retenido ?? 0) : 0
+        if let cobro = editando {
+            cobro.monto = monto
+            cobro.cliente = nombre
+            cobro.fecha = fecha
+            cobro.isrRetenido = isr
+        } else {
+            contexto.insert(Cobro(monto: monto, cliente: nombre, fecha: fecha, isrRetenido: isr))
+        }
         cerrar()
     }
 }

@@ -47,6 +47,17 @@ enum Formato {
         tasa.formatted(.percent.precision(.fractionLength(2)).locale(Locale(identifier: "es_MX")))
     }
 
+    /// Tasa del mes, o un guion si ese mes no hubo cobros (no aplica ninguna tasa).
+    static func tasa(_ resumen: ResumenMensual) -> String {
+        resumen.ingresos > 0 ? porcentaje(resumen.tasa) : "—"
+    }
+
+    /// Solo el nombre del mes: "Enero".
+    static func nombreMes(_ fecha: Date) -> String {
+        let texto = fecha.formatted(.dateTime.month(.wide).locale(Locale(identifier: "es_MX")))
+        return texto.prefix(1).uppercased() + texto.dropFirst()
+    }
+
     static func mes(_ fecha: Date) -> String {
         // "diciembre de 2026" -> "Diciembre de 2026" (solo la primera letra en mayúscula)
         let texto = fecha.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "es_MX")))

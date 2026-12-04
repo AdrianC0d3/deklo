@@ -9,6 +9,8 @@ struct ReporteAnualView: View {
     private var total: Decimal { meses.reduce(0) { $0 + $1.resumen.ingresos } }
     private var totalAPagar: Decimal { meses.reduce(0) { $0 + $1.resumen.isrAPagar } }
     private var totalRetenido: Decimal { meses.reduce(0) { $0 + $1.resumen.isrRetenido } }
+    private var totalCausado: Decimal { meses.reduce(0) { $0 + $1.resumen.isrCausado } }
+    private var totalAFavor: Decimal { meses.reduce(0) { $0 + $1.resumen.saldoAFavor } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -18,40 +20,50 @@ struct ReporteAnualView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 6) {
+            Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 6) {
                 GridRow {
                     Text("Mes").gridColumnAlignment(.leading)
-                    Text("Cobrado"); Text("Tasa"); Text("ISR"); Text("Retenido"); Text("A pagar")
+                    Text("Cobrado"); Text("Tasa"); Text("ISR"); Text("Retenido"); Text("A pagar"); Text("A favor")
                 }
                 .font(.caption.bold())
                 Divider()
                 ForEach(meses) { mes in
                     GridRow {
-                        Text(Formato.mes(mes.inicio)).gridColumnAlignment(.leading)
+                        Text(Formato.nombreMes(mes.inicio)).gridColumnAlignment(.leading)
                         Text(Formato.pesos(mes.resumen.ingresos))
-                        Text(Formato.porcentaje(mes.resumen.tasa))
+                        Text(Formato.tasa(mes.resumen))
                         Text(Formato.pesos(mes.resumen.isrCausado))
                         Text(Formato.pesos(mes.resumen.isrRetenido))
                         Text(Formato.pesos(mes.resumen.isrAPagar))
+                        Text(Formato.pesos(mes.resumen.saldoAFavor))
                     }
                     .font(.caption)
                 }
                 Divider()
                 GridRow {
                     Text("Total").gridColumnAlignment(.leading)
-                    Text(Formato.pesos(total)); Text(""); Text("")
+                    Text(Formato.pesos(total)); Text(""); Text(Formato.pesos(totalCausado))
                     Text(Formato.pesos(totalRetenido)); Text(Formato.pesos(totalAPagar))
+                    Text(Formato.pesos(totalAFavor))
                 }
                 .font(.caption.bold())
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
 
             Text("Tope anual RESICO: \(Formato.pesos(tope)). Llevas \(Formato.pesos(total)).")
                 .font(.caption)
+            if totalAFavor > 0 {
+                Text("\"A favor\" es lo que te retuvieron de más en los meses en que las retenciones superaron tu ISR. Pregunta a tu contador cómo aprovecharlo.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Spacer(minLength: 0)
             Text("Deklo da una estimación. No sustituye la asesoría de un contador.")
                 .font(.caption2).foregroundStyle(.secondary)
         }
-        .padding(40)
+        .padding(.vertical, 40)
+        .padding(.horizontal, 32)
         .frame(width: 612, height: 792, alignment: .topLeading)
         .background(.white)
         .environment(\.colorScheme, .light)
