@@ -58,8 +58,11 @@ enum CatalogoTablas {
         return archivo.anios.sorted { $0.anio < $1.anio }
     }
 
+    /// Tablas leídas una sola vez al abrir la app.
+    static let todas: [TablaRESICO] = cargar()
+
     /// Tabla del año pedido; si no existe, la más reciente anterior a ese año.
-    static func tabla(paraAnio anio: Int, en tablas: [TablaRESICO] = cargar()) -> TablaRESICO? {
+    static func tabla(paraAnio anio: Int, en tablas: [TablaRESICO] = todas) -> TablaRESICO? {
         tablas.last { $0.anio == anio } ?? tablas.last { $0.anio < anio } ?? tablas.first
     }
 }
