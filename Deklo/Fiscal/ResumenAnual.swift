@@ -38,15 +38,15 @@ enum Exportador {
         return (["fecha,cliente,monto,isr_retenido,nota"] + filas).joined(separator: "\n") + "\n"
     }
 
-    /// CSV con un renglón por mes y su cálculo de ISR.
+    /// CSV con un renglón por mes y su cálculo de ISR. La tasa queda vacía en meses sin cobros.
     static func csvMensual(_ meses: [MesDelAnio], calendario: Calendar = .current) -> String {
         let filas = meses.map { mes in
             let partes = calendario.dateComponents([.year, .month], from: mes.inicio)
             let r = mes.resumen
-            return [String(format: "%04d-%02d", partes.year!, partes.month!), numero(r.ingresos), numero(r.tasa), numero(r.isrCausado), numero(r.isrRetenido), numero(r.isrAPagar)]
+            return [String(format: "%04d-%02d", partes.year!, partes.month!), numero(r.ingresos), r.ingresos > 0 ? numero(r.tasa) : "", numero(r.isrCausado), numero(r.isrRetenido), numero(r.isrAPagar), numero(r.saldoAFavor)]
                 .joined(separator: ",")
         }
-        return (["mes,ingresos,tasa,isr_causado,isr_retenido,isr_a_pagar"] + filas).joined(separator: "\n") + "\n"
+        return (["mes,ingresos,tasa,isr_causado,isr_retenido,isr_a_pagar,saldo_a_favor"] + filas).joined(separator: "\n") + "\n"
     }
 
     /// Escribe un texto en un archivo temporal y devuelve su ubicación.

@@ -44,10 +44,11 @@ struct ExportadorTests {
 
     @Test func csvMensual() {
         let cobros = [Cobro(monto: 40_000, fecha: fecha(2026, 1, 5), isrRetenido: 125)]
-        let meses = ResumenAnual.meses(de: cobros, anio: 2026, hasta: fecha(2026, 1, 31), calendario: calendario)
+        let meses = ResumenAnual.meses(de: cobros, anio: 2026, hasta: fecha(2026, 2, 15), calendario: calendario)
         #expect(Exportador.csvMensual(meses, calendario: calendario) == """
-        mes,ingresos,tasa,isr_causado,isr_retenido,isr_a_pagar
-        2026-01,40000,0.011,440,125,315
+        mes,ingresos,tasa,isr_causado,isr_retenido,isr_a_pagar,saldo_a_favor
+        2026-01,40000,0.011,440,125,315,0
+        2026-02,0,,0,0,0,0
 
         """)
     }
