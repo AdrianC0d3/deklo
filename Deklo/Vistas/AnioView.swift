@@ -111,7 +111,7 @@ private struct GraficaMensual: View {
                 AxisGridLine()
                 AxisValueLabel {
                     if let cantidad = valor.as(Double.self) {
-                        Text(cantidad, format: .currency(code: "MXN").notation(.compactName).locale(Locale(identifier: "es_MX")))
+                        Text(Formato.pesosCorto(cantidad))
                     }
                 }
             }

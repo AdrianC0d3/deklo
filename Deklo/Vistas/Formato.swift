@@ -5,6 +5,16 @@ enum Formato {
         valor.formatted(.currency(code: "MXN").locale(Locale(identifier: "es_MX")))
     }
 
+    /// Cantidad abreviada para ejes de gráficas: $40k, $1.2M. Funciona desde iOS 17.
+    static func pesosCorto(_ valor: Double) -> String {
+        let numero = { (v: Double) in v.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "es_MX"))) }
+        switch abs(valor) {
+        case 1_000_000...: return "$" + numero(valor / 1_000_000) + "M"
+        case 1_000...: return "$" + numero(valor / 1_000) + "k"
+        default: return "$" + numero(valor)
+        }
+    }
+
     static func porcentaje(_ tasa: Decimal) -> String {
         tasa.formatted(.percent.precision(.fractionLength(2)).locale(Locale(identifier: "es_MX")))
     }
