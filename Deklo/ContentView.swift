@@ -11,6 +11,8 @@ struct ContentView: View {
             AnioView()
                 .tabItem { Label("Año", systemImage: "chart.bar") }
         }
+        .font(.deklo(.cuerpo))
+        .tint(.principal)
     }
 }
 

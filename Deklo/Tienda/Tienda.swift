@@ -18,7 +18,15 @@ final class Tienda {
     /// Términos de uso estándar de Apple (EULA), válidos para la App Store.
     static let urlTerminos = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 
-    private(set) var esPro = false
+    private(set) var esPro = Tienda.modoCapturas
+
+    #if DEBUG
+    /// Solo para revisar pantallas en el simulador: abre la app con el argumento `-capturas`
+    /// para ver las funciones Pro con datos de ejemplo. No existe en la versión publicada.
+    static let modoCapturas = ProcessInfo.processInfo.arguments.contains("-capturas")
+    #else
+    static let modoCapturas = false
+    #endif
     private var escuchaTransacciones: Task<Void, Never>?
 
     init() {
@@ -84,7 +92,7 @@ final class Tienda {
             }
         }
         print("[Tienda] esPro = \(activo)")
-        esPro = activo
+        esPro = activo || Self.modoCapturas
     }
 
     /// Una transacción da derecho a Pro si es de nuestros productos, no fue

@@ -12,9 +12,10 @@ struct SuscripcionView: View {
             VStack(spacing: 16) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 56))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.principal)
                 Text("Deklo Pro")
-                    .font(.largeTitle.bold())
+                    .font(Fuentes.fuente(34, .extranegrita, relativaA: .largeTitle))
+                    .foregroundStyle(Color.texto)
                 VStack(alignment: .leading, spacing: 10) {
                     Beneficio(icono: "function", texto: "Tu ISR de RESICO calculado cada mes")
                     Beneficio(icono: "bell.badge", texto: "Aviso antes del día 17 con la cantidad a pagar")
@@ -22,9 +23,10 @@ struct SuscripcionView: View {
                     Beneficio(icono: "square.and.arrow.up", texto: "Reportes en PDF y CSV para tu contador")
                 }
                 Text("Prueba 7 días gratis. Cancela cuando quieras desde Ajustes.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.deklo(.nota))
+                    .foregroundStyle(Color.textoSecundario)
             }
+            .font(.deklo(.cuerpo))
             .padding()
         }
         .storeButton(.visible, for: .restorePurchases)
@@ -45,7 +47,7 @@ private struct Beneficio: View {
         Label {
             Text(texto)
         } icon: {
-            Image(systemName: icono).foregroundStyle(Color.accentColor)
+            Image(systemName: icono).foregroundStyle(Color.principal)
         }
     }
 }
@@ -61,18 +63,20 @@ struct BloqueoPro: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "lock.fill")
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.principal)
+                    .frame(width: 36, height: 36)
+                    .background(Color.principalSuave, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(texto)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Color.texto)
                     Text("Desbloquéalo con Deklo Pro · 7 días gratis")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .font(.deklo(.nota))
+                        .foregroundStyle(Color.textoSecundario)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.footnote)
-                    .foregroundStyle(.tertiary)
+                    .font(.deklo(.nota))
+                    .foregroundStyle(Color.textoSecundario)
             }
         }
         .sheet(isPresented: $mostrandoSuscripcion) {

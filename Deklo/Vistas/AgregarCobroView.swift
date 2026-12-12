@@ -40,10 +40,12 @@ struct AgregarCobroView: View {
             Form {
                 Section {
                     CampoPesos(titulo: "Monto sin IVA", texto: $montoTexto, enfocado: $montoEnfocado)
-                        .font(.title2)
+                        .font(.deklo(.titulo))
+                        .monospacedDigit()
                     TextField("Cliente (opcional)", text: $cliente)
                     DatePicker("Fecha", selection: $fecha, displayedComponents: .date)
                 }
+                .filasDeklo()
 
                 Section {
                     Toggle("Me retuvieron ISR", isOn: $huboRetencion)
@@ -57,10 +59,12 @@ struct AgregarCobroView: View {
                     }
                 } footer: {
                     if huboRetencion {
-                        Text("Revisa el monto en tu factura o constancia de retención.")
+                        PieSeccion("Revisa el monto en tu factura o constancia de retención.")
                     }
                 }
+                .filasDeklo()
             }
+            .estiloDeklo()
             .navigationTitle(editando == nil ? "Nuevo cobro" : "Editar cobro")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -107,7 +111,7 @@ struct CampoPesos: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Text("$").foregroundStyle(texto.isEmpty ? .tertiary : .primary)
+            Text("$").foregroundStyle(texto.isEmpty ? Color.textoSecundario : Color.texto)
             campo
                 .keyboardType(.decimalPad)
                 .onChange(of: texto) { _, nuevo in

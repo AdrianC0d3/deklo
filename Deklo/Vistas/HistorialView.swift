@@ -20,20 +20,31 @@ struct HistorialView: View {
             List {
                 if cobros.isEmpty {
                     Text("Aquí aparecerán tus cobros por mes.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.textoSecundario)
+                        .filasDeklo()
                 }
                 ForEach(meses, id: \.inicio) { mes in
-                    Section(Formato.mes(mes.inicio)) {
+                    Section {
                         ForEach(mes.cobros) { cobro in
                             Button { editando = cobro } label: { FilaCobro(cobro: cobro) }
-                                .tint(.primary)
                         }
                         .onDelete { indices in
                             for indice in indices { contexto.delete(mes.cobros[indice]) }
                         }
+                    } header: {
+                        HStack {
+                            EncabezadoSeccion(Formato.mes(mes.inicio))
+                            Spacer()
+                            Text(Formato.pesos(mes.cobros.reduce(Decimal(0)) { $0 + $1.monto }))
+                                .font(.deklo(.etiqueta))
+                                .monospacedDigit()
+                                .foregroundStyle(Color.textoSecundario)
+                        }
                     }
+                    .filasDeklo()
                 }
             }
+            .estiloDeklo()
             .navigationTitle("Historial")
             .sheet(item: $editando) { cobro in
                 AgregarCobroView(editando: cobro)

@@ -32,36 +32,46 @@ struct EsteMesView: View {
                         Section {
                             TarjetaISR(resumen: resumen, fechaLimite: CalculadoraRESICO.fechaLimite(paraMes: hoy))
                         }
-                        Section("Detalle") {
-                            LabeledContent("Cobrado este mes", value: Formato.pesos(resumen.ingresos))
-                            LabeledContent("Tasa RESICO", value: Formato.tasa(resumen))
-                            LabeledContent("ISR del mes", value: Formato.pesos(resumen.isrCausado))
-                            LabeledContent("Te retuvieron", value: "− " + Formato.pesos(resumen.isrRetenido))
+                        .listRowBackground(Color.tarjeta)
+
+                        Section {
+                            FilaDato(titulo: "Cobrado este mes", valor: Formato.pesos(resumen.ingresos))
+                            FilaDato(titulo: "Tasa RESICO", valor: Formato.tasa(resumen))
+                            FilaDato(titulo: "ISR del mes", valor: Formato.pesos(resumen.isrCausado))
+                            FilaDato(titulo: "Te retuvieron", valor: "− " + Formato.pesos(resumen.isrRetenido),
+                                     colorValor: resumen.isrRetenido > 0 ? .principal : .textoSecundario)
+                        } header: {
+                            EncabezadoSeccion("Detalle")
                         }
+                        .filasDeklo()
                     } else {
                         Section {
-                            LabeledContent("Cobrado este mes", value: Formato.pesos(resumen.ingresos))
+                            FilaDato(titulo: "Cobrado este mes", valor: Formato.pesos(resumen.ingresos))
                             BloqueoPro(texto: "Ver cuánto ISR pagas este mes")
                         }
+                        .filasDeklo()
                     }
                 } else {
                     Text("No se encontraron las tablas de ISR.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.textoSecundario)
+                        .filasDeklo()
                 }
 
-                Section("Cobros de \(Formato.mes(hoy))") {
+                Section {
                     if cobrosDelMes.isEmpty {
                         Text("Aún no registras cobros este mes. Toca + para agregar el primero.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.textoSecundario)
                     }
                     ForEach(cobrosDelMes) { cobro in
                         Button { editando = cobro } label: { FilaCobro(cobro: cobro) }
-                            .tint(.primary)
                     }
                     .onDelete { indices in
                         for indice in indices { contexto.delete(cobrosDelMes[indice]) }
                     }
+                } header: {
+                    EncabezadoSeccion("Cobros de \(Formato.nombreMes(hoy).lowercased())")
                 }
+                .filasDeklo()
 
                 Section {
                     if tienda.esPro {
@@ -70,21 +80,27 @@ struct EsteMesView: View {
                         BloqueoPro(texto: "Aviso antes del día 17")
                     }
                 } footer: {
-                    Text("Recibirás una notificación con la cantidad a pagar.")
+                    PieSeccion("Recibirás una notificación con la cantidad a pagar.")
                 }
+                .filasDeklo()
 
                 Section {
-                    Text("Deklo da una estimación. No sustituye la asesoría de un contador.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                } footer: {
+                    PieSeccion("Deklo da una estimación. No sustituye la asesoría de un contador.")
                 }
             }
+            .estiloDeklo()
             .navigationTitle(Formato.mes(hoy))
             .toolbar {
-                Button {
-                    mostrandoAgregar = true
-                } label: {
-                    Label("Agregar cobro", systemImage: "plus")
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        mostrandoAgregar = true
+                    } label: {
+                        Label("Agregar cobro", systemImage: "plus")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    // iOS pone el ícono en blanco: el petróleo oscuro mantiene el contraste en ambos modos.
+                    .tint(Color.tarjeta)
                 }
             }
             .sheet(isPresented: $mostrandoAgregar) {
@@ -110,60 +126,6 @@ struct EsteMesView: View {
             }
             .onAppear {
                 Recordatorios.programar(cobros: cobros, activos: recordatoriosActivos && tienda.esPro)
-            }
-        }
-    }
-}
-
-/// El número grande: lo que hay que pagar y cuántos días faltan.
-private struct TarjetaISR: View {
-    let resumen: ResumenMensual
-    let fechaLimite: Date
-
-    private var diasRestantes: Int {
-        let calendario = Calendar.current
-        return calendario.dateComponents([.day], from: calendario.startOfDay(for: .now), to: calendario.startOfDay(for: fechaLimite)).day ?? 0
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("ISR a pagar")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Text(Formato.pesos(resumen.isrAPagar))
-                .font(.system(size: 44, weight: .bold, design: .rounded))
-                .contentTransition(.numericText())
-            Text("Fecha límite: \(Formato.dia(fechaLimite)) · faltan \(diasRestantes) días")
-                .font(.subheadline)
-            if resumen.saldoAFavor > 0 {
-                Text("Tus retenciones superan el ISR del mes por \(Formato.pesos(resumen.saldoAFavor)).")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 8)
-    }
-}
-
-struct FilaCobro: View {
-    let cobro: Cobro
-
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading) {
-                Text(cobro.cliente.isEmpty ? "Sin cliente" : cobro.cliente)
-                Text(Formato.dia(cobro.fecha))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            VStack(alignment: .trailing) {
-                Text(Formato.pesos(cobro.monto))
-                if cobro.isrRetenido > 0 {
-                    Text("Retenido \(Formato.pesos(cobro.isrRetenido))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
             }
         }
     }

@@ -29,33 +29,54 @@ struct AnioView: View {
         NavigationStack {
             List {
                 if !tienda.esPro {
-                    Section("Tope anual de RESICO") {
+                    Section {
                         BloqueoPro(texto: "Ver cuánto te falta para el tope anual")
+                    } header: {
+                        EncabezadoSeccion("Tope anual de RESICO")
                     }
+                    .filasDeklo()
                 } else if let tabla = CatalogoTablas.tabla(paraAnio: anio) {
                     let avance = CalculadoraRESICO.avanceTope(ingresosDelAnio: ingresosDelAnio, tabla: tabla)
-                    Section("Tope anual de RESICO") {
-                        ProgressView(value: min(avance, 1))
-                            .tint(avance >= 0.9 ? .red : .accentColor)
-                        LabeledContent("Llevas", value: Formato.pesos(ingresosDelAnio))
-                        LabeledContent("Tope \(String(anio))", value: Formato.pesos(tabla.topeAnual))
-                        if avance >= 0.9 {
-                            Text("Estás cerca del tope. Si lo rebasas, sales de RESICO.")
-                                .foregroundStyle(.red)
+                    Section {
+                        VStack(alignment: .leading, spacing: Espacio.s) {
+                            HStack(alignment: .firstTextBaseline, spacing: Espacio.xs) {
+                                Text(avance, format: .percent.precision(.fractionLength(0...1)).locale(Locale(identifier: "es_MX")))
+                                    .font(.deklo(.titulo))
+                                    .monospacedDigit()
+                                    .foregroundStyle(avance >= 0.9 ? Color.peligro : Color.texto)
+                                Text("del tope")
+                                    .font(.deklo(.subtitulo))
+                                    .foregroundStyle(Color.textoSecundario)
+                            }
+                            BarraAvance(valor: avance, alerta: avance >= 0.9)
                         }
+                        .padding(.vertical, Espacio.s)
+                        FilaDato(titulo: "Llevas", valor: Formato.pesos(ingresosDelAnio))
+                        FilaDato(titulo: "Tope \(String(anio))", valor: Formato.pesos(tabla.topeAnual))
+                        if avance >= 0.9 {
+                            Label("Estás cerca del tope. Si lo rebasas, sales de RESICO.", systemImage: "exclamationmark.triangle.fill")
+                                .font(.deklo(.subtitulo))
+                                .foregroundStyle(Color.peligro)
+                        }
+                    } header: {
+                        EncabezadoSeccion("Tope anual de RESICO")
                     }
+                    .filasDeklo()
                 }
 
-                Section("Cobros por mes") {
+                Section {
                     if ingresosDelAnio == 0 {
                         Text("Cuando registres cobros, aquí verás cuánto cobraste cada mes.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.textoSecundario)
                     } else {
                         GraficaMensual(meses: meses)
                             .frame(height: 220)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, Espacio.s)
                     }
+                } header: {
+                    EncabezadoSeccion("Cobros por mes")
                 }
+                .filasDeklo()
 
                 Section {
                     if !tienda.esPro {
@@ -78,11 +99,13 @@ struct AnioView: View {
                         }
                     }
                 } header: {
-                    Text("Exportar")
+                    EncabezadoSeccion("Exportar")
                 } footer: {
-                    Text("Mándalos por correo o WhatsApp a tu contador. El CSV se abre en Excel o Numbers.")
+                    PieSeccion("Mándalos por correo o WhatsApp a tu contador. El CSV se abre en Excel o Numbers.")
                 }
+                .filasDeklo()
             }
+            .estiloDeklo()
             .navigationTitle("Año \(String(anio))")
             .onAppear(perform: generarArchivos)
             .onChange(of: huellaCobros) { generarArchivos() }
@@ -108,19 +131,25 @@ private struct GraficaMensual: View {
                 x: .value("Mes", mes.inicio, unit: .month),
                 y: .value("Cobrado", NSDecimalNumber(decimal: mes.resumen.ingresos).doubleValue)
             )
-            .foregroundStyle(Calendar.current.isDate(mes.inicio, equalTo: .now, toGranularity: .month) ? Color.accentColor : Color.accentColor.opacity(0.45))
+            .foregroundStyle(Calendar.current.isDate(mes.inicio, equalTo: .now, toGranularity: .month) ? Color.principal : Color.principal.opacity(0.4))
+            .clipShape(RoundedRectangle(cornerRadius: 4))
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .month)) { _ in
                 AxisValueLabel(format: .dateTime.month(.narrow), centered: true)
+                    .font(.deklo(.nota))
+                    .foregroundStyle(Color.textoSecundario)
             }
         }
         .chartYAxis {
             AxisMarks { valor in
                 AxisGridLine()
+                    .foregroundStyle(Color.linea)
                 AxisValueLabel {
                     if let cantidad = valor.as(Double.self) {
                         Text(Formato.pesosCorto(cantidad))
+                            .font(.deklo(.nota))
+                            .foregroundStyle(Color.textoSecundario)
                     }
                 }
             }

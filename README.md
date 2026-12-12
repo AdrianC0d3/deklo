@@ -30,6 +30,7 @@ Gratis: registrar cobros, historial y gráfica. Pro: ISR del mes, recordatorio, 
 | `Deklo/Recursos/TablasRESICO.json` | Tasas y topes por año; se actualiza cada enero |
 | `Deklo/Tienda` | Suscripción Deklo Pro (StoreKit 2) y pantalla de compra |
 | `Deklo/Vistas` | Pantallas: Este mes, Agregar cobro, Historial, Año |
+| `Deklo/Diseno` | Sistema de diseño: tipografía, medidas y componentes. Guía en `SistemaDeDiseno.md` |
 | `DekloTests` | Pruebas de los cálculos (Swift Testing) |
 
 ## Reglas que calcula (revisar con contador)
