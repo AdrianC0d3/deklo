@@ -24,11 +24,14 @@ en Swift, así que se usan como `Color.fondo` o `.foregroundStyle(Color.textoSec
 | `durazno` / `duraznoTexto` | `#FFD9C2` / `#6B2A06` | `#F6B48F` / `#3A1606` | Solo la fecha límite |
 | `aviso` / `avisoSuave` | `#9A3F0C` / `#FDE7DA` | `#F4A877` / `#3B2316` | Avisos que no son error |
 | `peligro` | `#B42318` | `#FF8A80` | Cerca del tope, errores |
+| `grafica` | `#136B7F` | `#2E9BB3` | Barra del tope anual y barra del mes actual en «Año» |
+| `graficaAnterior` | `#136B7F` al 40 % | `#2E9BB3` al 40 % | Barras de meses anteriores en «Año» |
 
 Reglas:
 - El durazno es el único color cálido y se reserva para la fecha límite. Si aparece en todos lados, pierde fuerza.
 - Nada de verdes neón, dorados ni degradados: Deklo no debe parecer una app de apuestas.
 - Todo texto cumple contraste 4.5:1 en claro y en oscuro.
+- En modo oscuro las gráficas usan petróleo medio, no el cian del principal, para que no brillen de más.
 
 ## Tipografía: Inter
 

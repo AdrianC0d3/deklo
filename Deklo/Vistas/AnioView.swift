@@ -131,7 +131,7 @@ private struct GraficaMensual: View {
                 x: .value("Mes", mes.inicio, unit: .month),
                 y: .value("Cobrado", NSDecimalNumber(decimal: mes.resumen.ingresos).doubleValue)
             )
-            .foregroundStyle(Calendar.current.isDate(mes.inicio, equalTo: .now, toGranularity: .month) ? Color.principal : Color.principal.opacity(0.4))
+            .foregroundStyle(Calendar.current.isDate(mes.inicio, equalTo: .now, toGranularity: .month) ? Color.grafica : Color.graficaAnterior)
             .clipShape(RoundedRectangle(cornerRadius: 4))
         }
         .chartXAxis {

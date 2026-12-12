@@ -201,7 +201,7 @@ struct BarraAvance: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.linea)
                 Capsule()
-                    .fill(alerta ? Color.peligro : Color.principal)
+                    .fill(alerta ? Color.peligro : Color.grafica)
                     .frame(width: max(8, espacio.size.width * min(max(valor, 0), 1)))
             }
         }
