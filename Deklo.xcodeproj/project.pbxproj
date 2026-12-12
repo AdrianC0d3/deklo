@@ -21,6 +21,16 @@
 		D10000000000000000000005 /* DekloTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DekloTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		DDE8E4DE30C2649F001DC869 /* Exceptions for "DekloTests" folder in "DekloTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DekloPro.storekit,
+			);
+			target = D10000000000000000000014 /* DekloTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D10000000000000000000006 /* Deklo */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -29,6 +39,9 @@
 		};
 		D10000000000000000000007 /* DekloTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				DDE8E4DE30C2649F001DC869 /* Exceptions for "DekloTests" folder in "DekloTests" target */,
+			);
 			path = DekloTests;
 			sourceTree = "<group>";
 		};
